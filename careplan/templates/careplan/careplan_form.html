@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Care Plan Generator</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+
+      body {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        margin: 0;
+        padding: 0;
+        background: #0f172a;
+        color: #e5e7eb;
+      }
+
+      .page {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+
+      .card {
+        width: 100%;
+        max-width: 960px;
+        background: radial-gradient(
+            circle at top left,
+            rgba(56, 189, 248, 0.2),
+            transparent 55%
+          ),
+          radial-gradient(
+            circle at bottom right,
+            rgba(129, 140, 248, 0.2),
+            transparent 55%
+          ),
+          #020617;
+        border-radius: 24px;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        padding: 32px 32px 28px;
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        gap: 32px;
+      }
+
+      @media (max-width: 900px) {
+        .card {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .card-header {
+        grid-column: 1 / -1;
+        margin-bottom: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .title-group {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .title {
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .title-badge {
+        font-size: 11px;
+        font-weight: 500;
+        padding: 3px 8px;
+        border-radius: 999px;
+        border: 1px solid rgba(59, 130, 246, 0.6);
+        background: rgba(37, 99, 235, 0.18);
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+      }
+
+      .subtitle {
+        font-size: 13px;
+        color: #9ca3af;
+        max-width: 480px;
+      }
+
+      .pill {
+        font-size: 11px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.45);
+        color: #9ca3af;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+      }
+
+      .pill-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: #22c55e;
+        box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.3);
+      }
+
+      .form-section {
+        padding: 16px 18px 18px;
+        border-radius: 18px;
+        background: rgba(15, 23, 42, 0.8);
+        border: 1px solid rgba(51, 65, 85, 0.9);
+        backdrop-filter: blur(20px);
+      }
+
+      .section-title {
+        font-size: 13px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: #9ca3af;
+        margin-bottom: 14px;
+      }
+
+      .field-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 16px;
+      }
+
+      @media (max-width: 600px) {
+        .field-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .field-full {
+        grid-column: 1 / -1;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      label {
+        font-size: 12px;
+        color: #d1d5db;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      label span.hint {
+        font-size: 11px;
+        color: #9ca3af;
+        font-weight: 400;
+      }
+
+      input,
+      textarea {
+        font: inherit;
+        color: inherit;
+        background: rgba(15, 23, 42, 0.9);
+        border-radius: 10px;
+        border: 1px solid rgba(55, 65, 81, 0.9);
+        padding: 8px 10px;
+        outline: none;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease,
+          background 0.15s ease;
+      }
+
+      input:focus,
+      textarea:focus {
+        border-color: rgba(96, 165, 250, 0.9);
+        box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.65);
+        background: rgba(15, 23, 42, 1);
+      }
+
+      textarea {
+        min-height: 120px;
+        resize: vertical;
+      }
+
+      .actions {
+        margin-top: 16px;
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      button {
+        font: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        padding: 9px 16px;
+        border-radius: 999px;
+        border: 0;
+        color: #0b1120;
+        background: linear-gradient(
+          135deg,
+          #38bdf8,
+          #6366f1,
+          #a855f7,
+          #f97316
+        );
+        background-size: 220% 220%;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 14px 35px rgba(37, 99, 235, 0.45);
+        transition: transform 0.12s ease, box-shadow 0.12s ease,
+          background-position 0.2s ease;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 18px 40px rgba(37, 99, 235, 0.6);
+        background-position: 100% 0;
+      }
+
+      button:active {
+        transform: translateY(0);
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.9);
+      }
+
+      .button-icon {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: #fbbf24;
+        box-shadow: 0 0 10px rgba(250, 204, 21, 0.6);
+      }
+
+      .result-section {
+        padding: 16px 18px 18px;
+        border-radius: 18px;
+        background: radial-gradient(
+            circle at top right,
+            rgba(56, 189, 248, 0.14),
+            transparent 60%
+          ),
+          rgba(15, 23, 42, 0.92);
+        border: 1px solid rgba(55, 65, 81, 0.9);
+        backdrop-filter: blur(18px);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .result-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .result-title {
+        font-size: 13px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: #e5e7eb;
+      }
+
+      .result-tag {
+        font-size: 11px;
+        color: #9ca3af;
+        padding: 3px 9px;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.5);
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .result-body {
+        font-size: 13px;
+        line-height: 1.6;
+        color: #d1d5db;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(55, 65, 81, 0.9);
+        white-space: pre-wrap;
+        max-height: 420px;
+        overflow: auto;
+      }
+
+      .placeholder {
+        font-size: 13px;
+        color: #6b7280;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <div class="card">
+        <header class="card-header">
+          <div class="title-group">
+            <div class="title">
+              Care Plan Generator
+              <span class="title-badge">minimal mvp</span>
+            </div>
+            <p class="subtitle">
+              Provide a small amount of patient and referring provider context,
+              then generate a draft care plan directly with the LLM.
+            </p>
+          </div>
+          <div class="pill">
+            <span class="pill-dot"></span>
+            Sync · No database · In-memory only
+          </div>
+        </header>
+
+        <section class="form-section">
+          <div class="section-title">Patient and provider</div>
+          <form method="post">
+            {% csrf_token %}
+            <div class="field-grid">
+              <div class="field">
+                <label for="patient_name">
+                  Patient name
+                </label>
+                <input
+                  id="patient_name"
+                  name="patient_name"
+                  type="text"
+                  autocomplete="off"
+                  placeholder="Jane Doe"
+                />
+              </div>
+
+              <div class="field">
+                <label for="patient_dob">
+                  Date of birth
+                  <span class="hint">YYYY-MM-DD</span>
+                </label>
+                <input
+                  id="patient_dob"
+                  name="patient_dob"
+                  type="text"
+                  autocomplete="off"
+                  placeholder="1980-05-14"
+                />
+              </div>
+
+              <div class="field">
+                <label for="patient_mrn">
+                  Patient MRN
+                  <span class="hint">Optional; MRN or NPI</span>
+                </label>
+                <input
+                  id="patient_mrn"
+                  name="patient_mrn"
+                  type="text"
+                  autocomplete="off"
+                  placeholder="MRN-123456"
+                />
+              </div>
+
+              <div class="field">
+                <label for="provider_npi">
+                  Referring provider NPI
+                  <span class="hint">Optional; MRN or NPI</span>
+                </label>
+                <input
+                  id="provider_npi"
+                  name="provider_npi"
+                  type="text"
+                  autocomplete="off"
+                  placeholder="1234567890"
+                />
+              </div>
+
+              <div class="field field-full">
+                <label for="primary_concern">
+                  Primary concern or diagnosis
+                  <span class="hint">Short, free-text description</span>
+                </label>
+                <textarea
+                  id="primary_concern"
+                  name="primary_concern"
+                  placeholder="For example: uncontrolled type 2 diabetes with poor medication adherence and limited follow-up."
+                ></textarea>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button type="submit">
+                <span class="button-icon"></span>
+                Generate care plan
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="result-section">
+          <div class="result-header">
+            <div class="result-title">Generated care plan</div>
+            <div class="result-tag">
+              LLM output
+            </div>
+          </div>
+          <div class="result-body">
+            {% if careplan_result %}
+            {{ careplan_result }}
+            {% else %}
+            <div class="placeholder">
+              The generated care plan will appear here after you submit the
+              form.
+            </div>
+            {% endif %}
+          </div>
+        </section>
+      </div>
+    </div>
+  </body>
+</html>
+
